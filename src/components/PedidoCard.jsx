@@ -1,28 +1,33 @@
-// src/components/PedidoCard.jsx
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { format, addDays } from 'date-fns'; 
+import { format, addDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { LuCupSoda, LuCoffee, LuBean, LuClipboardList } from "react-icons/lu";
+import { LuDroplet, LuCalendarClock, LuPackage, LuClipboardList, LuPencil, LuTrash2, LuLeaf } from 'react-icons/lu';
 
-const getIcon = (tipo) => {
-    const iconProps = { size: 32, className: "text-secondary" };
-    switch (tipo) {
-        case 'coffee': return <LuCoffee {...iconProps} />;
-        case 'cup': return <LuCupSoda {...iconProps} />;
-        case 'bean': return <LuBean {...iconProps} />;
-        default: return <LuCoffee {...iconProps} />;
-    }
-};
+// --- Ícone de Ação com Efeito de Brilho ---
+const ActionButton = ({ onClick, icon, label, className = '' }) => (
+  <motion.button
+    onClick={onClick}
+    whileTap={{ scale: 0.9 }}
+    whileHover={{ scale: 1.1 }}
+    className={`relative overflow-hidden p-2 rounded-full bg-latte/80 text-coffee/70 transition-colors hover:text-coffee ${className}`}
+    aria-label={label}
+  >
+    {/* O gradiente que cria o brilho, animado no hover */}
+    <motion.span 
+      className="absolute inset-0 bg-iridescent-sheen bg-[200%_0]"
+      whileHover={{ backgroundPosition: '-200% 0' }}
+      transition={{ duration: 1, ease: 'linear', repeat: Infinity }}
+    />
+    <span className="relative z-10">{icon}</span>
+  </motion.button>
+);
 
 const PedidoCard = ({ pedido, onServe, onEdit, onDelete, onViewHistory }) => {
     const [dataTermino, setDataTermino] = useState('');
-    const [isMounted, setIsMounted] = useState(false);
     const diasRestantes = (pedido.doses > 0) ? Math.floor(pedido.quantidade / pedido.doses) : 0;
     const isLow = diasRestantes <= 3 && diasRestantes > 0;
     const isOutOfStock = pedido.quantidade <= 0;
-
-    useEffect(() => { setIsMounted(true); }, []);
 
     useEffect(() => {
         if (diasRestantes > 0) {
@@ -32,31 +37,75 @@ const PedidoCard = ({ pedido, onServe, onEdit, onDelete, onViewHistory }) => {
         }
     }, [diasRestantes]);
 
+    const cardVariants = {
+        hidden: { opacity: 0, y: 20, scale: 0.98 },
+        visible: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring', duration: 0.6, bounce: 0.4 } },
+        exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2 } },
+    };
+
     return (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ type: 'spring', duration: 0.5 }} className="cursor-grab active:cursor-grabbing">
-            <motion.div whileTap={{ scale: 0.98 }} drag="x" dragConstraints={{ left: -100, right: 100 }} dragElasticity={0.2} onDragEnd={(e, i) => { if (i.offset.x < -80) onDelete(); else if (i.offset.x > 80) onEdit(); }} className={`bg-surface rounded-2xl p-4 flex flex-col justify-between border-l-4 transition-all duration-300 ${isOutOfStock ? 'opacity-50 grayscale' : ''} ${isLow ? 'border-error shadow-glow-error' : 'border-tertiary shadow-glow-tertiary'}`}>
-                <div className="flex flex-row items-start justify-between">
-                    <div>
-                        <h2 className="text-xl font-bold text-on-surface">{pedido.nome}</h2>
-                        <div className="text-on-surface-variant text-sm mt-2 space-y-1">
-                            <p>Estoque: <span className="font-semibold text-on-surface">{isOutOfStock ? "Esgotado!" : `${pedido.quantidade} un.`}</span></p>
-                            <p>Dose: <span className="font-semibold text-on-surface">{pedido.doses} / dia</span></p>
-                            {isMounted ? (
-                                <>
-                                    <p>Duração: <span className="font-bold text-on-surface">{diasRestantes} dias</span></p>
-                                    {!isOutOfStock && <p>Término: <span className={`font-bold ${isLow ? 'text-error animate-pulse' : 'text-on-surface'}`}>{dataTermino}</span></p>}
-                                </>
-                            ) : <div className="h-10 w-full bg-surface-container rounded-md animate-pulse mt-1"></div> }
-                            {pedido.horario && <p>Horário: <span className="font-semibold text-on-surface">{pedido.horario}</span></p>}
-                        </div>
+        <motion.div variants={cardVariants} initial="hidden" animate="visible" exit="exit" className="relative">
+            <div className={`bg-milk rounded-2xl p-4 flex flex-col shadow-subtle transition-all duration-300 ${isOutOfStock ? 'opacity-60' : ''}`}>
+                
+                {/* Ramo decorativo */}
+                <LuLeaf className="absolute top-3 right-3 text-mint/30" size={24} />
+
+                {/* Cabeçalho do Card */}
+                <div className="flex items-center gap-3 mb-3">
+                    <div className="w-12 h-12 flex items-center justify-center bg-latte rounded-xl">
+                        <LuDroplet size={24} className="text-caramel" />
                     </div>
-                    <div className="flex flex-col items-center gap-3 shrink-0">
-                        {getIcon(pedido.tipoImagem)}
-                        <motion.button whileTap={{ scale: 0.9 }} onClick={onViewHistory} className="p-2 bg-surface-container rounded-full text-on-surface-variant" aria-label="Ver histórico"><LuClipboardList size={20} /></motion.button>
+                    <div>
+                        <h2 className="font-serif text-xl font-bold text-coffee leading-tight">{pedido.nome}</h2>
+                        {pedido.horario && <p className="text-sm text-coffee/70">Servir às: {pedido.horario}</p>}
                     </div>
                 </div>
-                <motion.button whileTap={{ scale: 0.95 }} onClick={onServe} disabled={isOutOfStock} className="w-full bg-tertiary text-on-tertiary font-bold py-2 rounded-lg mt-4 disabled:opacity-40 disabled:grayscale text-sm">Servir</motion.button>
-            </motion.div>
+
+                {/* Informações de Estoque e Duração */}
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm mb-4">
+                    <div className="flex items-center gap-2">
+                        <LuPackage size={16} className="text-coffee/50"/>
+                        <div>
+                            <span className="font-semibold text-coffee">{isOutOfStock ? "Esgotado" : `${pedido.quantidade} un.`}</span>
+                            <span className="text-coffee/60"> / Estoque</span>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <LuCalendarClock size={16} className="text-coffee/50"/>
+                        <div>
+                            <span className={`font-semibold ${isLow ? 'text-rose' : 'text-coffee'}`}>{diasRestantes} dias</span>
+                            <span className="text-coffee/60"> / Duração</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Barra de Progresso */}
+                <div className="w-full bg-latte rounded-full h-2 mb-4 overflow-hidden">
+                    <motion.div 
+                        className={`h-full rounded-full ${isLow ? 'bg-rose' : 'bg-mint'}`}
+                        initial={{ width: '0%' }}
+                        animate={{ width: `${isOutOfStock ? 0 : (pedido.quantidade / (pedido.doses * 10)) * 100}%` }} // Exemplo de cálculo
+                        transition={{ type: 'spring', stiffness: 50, damping: 15 }}
+                    />
+                </div>
+
+                {/* Ações do Card */}
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1">
+                        <ActionButton onClick={onViewHistory} icon={<LuClipboardList size={18}/>} label="Ver Histórico" />
+                        <ActionButton onClick={onEdit} icon={<LuPencil size={18}/>} label="Editar" />
+                        <ActionButton onClick={onDelete} icon={<LuTrash2 size={18}/>} label="Apagar" className="hover:text-rose"/>
+                    </div>
+                    <motion.button 
+                        whileTap={{ scale: 0.95 }} 
+                        onClick={onServe} 
+                        disabled={isOutOfStock}
+                        className="px-5 py-2.5 bg-caramel text-white font-bold rounded-xl text-sm shadow-sm transition-all duration-200 disabled:opacity-50 disabled:grayscale hover:bg-coffee"
+                    >
+                        Servir Dose
+                    </motion.button>
+                </div>
+            </div>
         </motion.div>
     );
 };

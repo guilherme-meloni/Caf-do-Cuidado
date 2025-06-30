@@ -1,37 +1,35 @@
-// src/app/layout.jsx (VERSÃO FINAL E COMPLETA)
+import './globals.css';
+import { Lora, Nunito_Sans } from 'next/font/google';
 
-import "./globals.css";
-import Script from 'next/script';
+// Configuração das fontes
+const lora = Lora({
+  subsets: ['latin'],
+  variable: '--font-lora',
+  display: 'swap',
+  weight: ['400', '700'],
+});
+
+const nunitoSans = Nunito_Sans({
+  subsets: ['latin'],
+  variable: '--font-nunito-sans',
+  display: 'swap',
+  weight: ['400', '600', '700'],
+});
 
 export const metadata = {
-  title: "Café do Cuidado",
-  description: "Seu assistente pessoal para gerenciar suas rotinas.",
-  manifest: "/manifest.json",
+  title: 'Café do Cuidado',
+  description: 'Seu assistente pessoal para gerenciar suas rotinas com um toque de aconchego.',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={`${lora.variable} ${nunitoSans.variable}`}>
       <head>
-        <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/icon-192x192.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/icon-192x192.png" />
+        <link rel="icon" href="/favicon.ico" type="image/x-icon" />
       </head>
-      <body>
+      {/* Aplicando a cor de fundo e a fonte principal */}
+      <body className="bg-latte bg-paper-texture font-sans text-coffee">
         {children}
-        
-        {/* Adiciona o script do OneSignal de forma otimizada */}
-        <Script id="onesignal-sdk" strategy="afterInteractive">
-          {`
-            window.OneSignalDeferred = window.OneSignalDeferred || [];
-            OneSignalDeferred.push(function(OneSignal) {
-              OneSignal.init({
-                appId: "d19614d4-ce34-4d7e-88ac-8a7e375278b9",
-                allowLocalhostAsSecureOrigin: true, // Facilita testes locais
-              });
-            });
-          `}
-        </Script>
       </body>
     </html>
   );
