@@ -1,81 +1,49 @@
-// tailwind.config.js
+const { fontFamily } = require('tailwindcss/defaultTheme');
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
-      // IMPLEMENTAÇÃO: Adicionando sombras coloridas para o efeito de "glow"
-      boxShadow: {
-        // Glow para o estado de SUCESSO/OK (verde)
-        'glow-tertiary': '0 0 15px -3px rgba(166, 227, 161, 0.4)',
-        // Glow para o estado de ERRO/ALERTA (vermelho)
-        'glow-error': '0 0 15px -3px rgba(237, 135, 150, 0.4)',
-        // Glow para os cards de CONTATO (roxo)
-        'glow-primary': '0 0 15px -3px rgba(198, 160, 246, 0.4)',
+      fontFamily: {
+        sans: ['var(--font-nunito-sans)', ...fontFamily.sans],
+        serif: ['var(--font-lora)', ...fontFamily.serif],
       },
       colors: {
-        'primary': '#c6a0f6',
-        'on-primary': '#1e2030',
-        'primary-container': '#363a4f',
-        'on-primary-container': '#c6a0f6',
-
-        'secondary': '#f5a97f',
-        'on-secondary': '#1e2030', // Alterado para Mantle
-        'secondary-container': '#363a4f',
-        'on-secondary-container': '#f5a97f',
-
-        'tertiary': '#a6e3a1',
-        'on-tertiary': '#1e2030', // Alterado para Mantle
-        'tertiary-container': '#363a4f',
-        'on-tertiary-container': '#a6e3a1',
-
-        'error': '#ed8796',
-        'on-error': '#1e2030', // Alterado para Mantle
-        'error-container': '#363a4f',
-        'on-error-container': '#ed8796',
-
-        'background': '#1e2030',      // M3: Background (Mantle)
-        'on-background': '#cad3f5',   // M3: On Background (Text)
-        
-        'surface': '#24273a',         // M3: Surface (Base)
-        'on-surface': '#cad3f5',      // M3: On Surface (Text)
-        'on-surface-variant': '#a6adc8', // M3: On Surface Variant (Subtext0)
-
-        'surface-container': '#363a4f', // M3: Surface Container (Surface0)
-        'surface-container-high': '#494d64', // M3: Surface Container High (Surface1)
-        'surface-container-highest': '#5b6078', // M3: Surface Container Highest (Surface2)
-
-        'outline': '#8087a2',         // M3: Outline (Overlay1)
-        'outline-variant': '#494d64', // M3: Outline Variant (Surface1)
-
-        // Cores originais mantidas para referência ou uso específico se necessário
-        'rosewater': '#f4dbd6',
-        'flamingo': '#f0c6c6',
-        'pink': '#f5bde6',
-        'mauve': '#c6a0f6',
-        'red': '#ed8796',
-        'maroon': '#ee99a0',
-        'peach': '#f5a97f',
-        'yellow': '#eed49f',
-        'green': '#a6e3a1',
-        'teal': '#8bd5ca',
-        'sky': '#91d7e3',
-        'sapphire': '#7dc4e4',
-        'blue': '#89b4fa',
-        'lavender': '#b7bdf8',
-        'text': '#cad3f5',
-        'subtext1': '#b8c0e0',
-        'subtext0': '#a6adc8',
+        // Paleta "Café Aconchegante"
+        'latte': '#f4e8d8',        // Fundo principal, como a espuma do latte
+        'coffee': '#6f4e37',       // Texto principal, cor de café forte
+        'caramel': '#c68642',      // Destaques, botões primários
+        'milk': '#fdfdfd',         // Fundo dos cards, branco suave
+        'mint': '#a3bda3',         // Cor de acento, para sucesso ou toques de planta
+        'rose': '#d9a8a4',         // Cor de alerta ou ênfase suave
+        'shadow-light': 'rgba(111, 78, 55, 0.1)', // Sombra muito suave
+        'shadow-dark': 'rgba(111, 78, 55, 0.2)',  // Sombra um pouco mais forte
+      },
+      backgroundImage: {
+        // Textura sutil de papel/linho para o fundo
+        'paper-texture': "url('/paper-texture.png')",
+        // Gradiente para o efeito de brilho iridescente
+        'iridescent-sheen': 'linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.7) 45%, rgba(255,255,255,0.7) 55%, transparent 80%)',
+      },
+      boxShadow: {
+        'subtle': '0 2px 8px var(--shadow-light)',
+        'medium': '0 4px 12px var(--shadow-dark)',
+      },
+      keyframes: {
+        'sheen': {
+          '0%': { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' },
+        }
+      },
+      animation: {
+        'sheen': 'sheen 2.5s infinite',
       }
     },
   },
-  plugins: [
-    // O plugin do Catppuccin não é mais estritamente necessário,
-    // pois definimos as cores manualmente, mas pode ser mantido se desejar.
-  ],
+  plugins: [],
 };

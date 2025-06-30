@@ -9,8 +9,8 @@ body {
 }
 
 body {
-  /* M3 Color Role: Cor de fundo principal da aplicação */
-  @apply bg-background text-on-background;
+  /* Nova paleta: Cor de fundo principal da aplicação */
+  @apply bg-latte text-coffee;
 }
 
 main {

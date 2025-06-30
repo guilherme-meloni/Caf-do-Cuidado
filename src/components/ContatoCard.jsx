@@ -1,7 +1,24 @@
-// src/components/ContatoCard.jsx
 import React from 'react';
 import { motion } from 'framer-motion';
-import { LuPhone, LuMessageSquare } from "react-icons/lu";
+import { LuPhone, LuMessageSquare, LuPencil, LuTrash2 } from "react-icons/lu";
+
+// Reutilizando o ActionButton do PedidoCard para consistência
+const ActionButton = ({ onClick, icon, label, className = '' }) => (
+  <motion.button
+    onClick={onClick}
+    whileTap={{ scale: 0.9 }}
+    whileHover={{ scale: 1.1 }}
+    className={`relative overflow-hidden p-2 rounded-full bg-latte/80 text-coffee/70 transition-colors hover:text-coffee ${className}`}
+    aria-label={label}
+  >
+    <motion.span 
+      className="absolute inset-0 bg-iridescent-sheen bg-[200%_0]"
+      whileHover={{ backgroundPosition: '-200% 0' }}
+      transition={{ duration: 1, ease: 'linear', repeat: Infinity }}
+    />
+    <span className="relative z-10">{icon}</span>
+  </motion.button>
+);
 
 const ContatoCard = ({ contato, onEdit, onDelete, onWhatsappClick }) => {
     return (
@@ -11,23 +28,18 @@ const ContatoCard = ({ contato, onEdit, onDelete, onWhatsappClick }) => {
             exit={{ opacity: 0, x: -50 }}
             transition={{ type: 'spring', duration: 0.4 }}
             whileTap={{ scale: 0.98 }}
-            drag="x" dragConstraints={{ left: 0, right: 0 }} dragElasticity={0.2}
-            onDragEnd={(e, i) => { if (i.offset.x < -80) onDelete(); else if (i.offset.x > 80) onEdit(); }}
-            // APLICAÇÃO DO GLOW: Adicionamos a borda e a sombra aqui
-            className="bg-surface rounded-2xl p-4 cursor-grab active:cursor-grabbing border-l-4 border-primary shadow-glow-primary transition-all duration-300"
+            className="bg-milk rounded-2xl p-4 shadow-subtle"
         >
             <div className="flex items-center justify-between">
                 <div>
-                    <h3 className="text-lg font-bold text-on-surface">{contato.nome}</h3>
-                    <p className="text-on-surface-variant flex items-center gap-2 text-sm"><LuPhone size={14} /> {contato.celular}</p>
+                    <h3 className="font-serif text-lg font-bold text-coffee">{contato.nome}</h3>
+                    <p className="text-coffee/70 flex items-center gap-2 text-sm"><LuPhone size={14} /> {contato.celular}</p>
                 </div>
-                <motion.div 
-                    whileTap={{ scale: 0.9 }}
-                    onClick={(e) => { e.stopPropagation(); onWhatsappClick(); }}
-                    className="bg-tertiary p-3 rounded-full text-on-tertiary"
-                >
-                    <LuMessageSquare size={20} />
-                </motion.div>
+                <div className="flex items-center gap-1">
+                    <ActionButton onClick={onWhatsappClick} icon={<LuMessageSquare size={18} />} label="Enviar WhatsApp" className="bg-mint/80 hover:text-mint"/>
+                    <ActionButton onClick={onEdit} icon={<LuPencil size={18}/>} label="Editar" />
+                    <ActionButton onClick={onDelete} icon={<LuTrash2 size={18}/>} label="Apagar" className="hover:text-rose"/>
+                </div>
             </div>
         </motion.div>
     );
