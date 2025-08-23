@@ -1,3 +1,4 @@
+// src/app/page.jsx
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -10,55 +11,130 @@ import SkeletonCard from '../components/SkeletonCard';
 import FormPedido from '../components/FormPedido';
 import FormContato from '../components/FormContato';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LuPlus, LuCoffee, LuUsers, LuArchive } from 'react-icons/lu';
+import { LuCoffee, LuUsers, LuArchive } from 'react-icons/lu';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-// --- Ícones Personalizados para a nova estética ---
+// --- Ícone de Adicionar (Plus) Personalizado ---
+// Um componente simples que retorna um SVG para o ícone de "+".
 const PlusIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M12 5V19M5 12H19" stroke="#f4e8d8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 
+// --- Componente Principal da Página ---
 const HomePage = () => {
-    // ... (toda a lógica de estados e funções permanece a mesma)
+    // --- Estados da Aplicação ---
+    // Usamos o Hook 'useState' para gerenciar os dados que mudam na nossa aplicação.
+
+    // Estado para a lista de pedidos (medicamentos).
+    // A função dentro do useState é a inicialização. Ela tenta carregar os dados do localStorage.
     const [pedidos, setPedidos] = useState(() => getLocalData('pedidos') || []);
+
+    // Estado para a lista de contatos (baristas).
     const [contatos, setContatos] = useState(() => getLocalData('contatos') || []);
+
+    // Estado para controlar se a página está carregando os dados iniciais.
     const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => { setLocalData('pedidos', pedidos); }, [pedidos]);
-    useEffect(() => { setLocalData('contatos', contatos); }, [contatos]);
-    useEffect(() => { setIsLoading(false); }, []);
-
+    // Estados para controlar a abertura e fechamento dos modais (as janelinhas que sobem).
     const [modalPedidoOpen, setModalPedidoOpen] = useState(false);
     const [modalContatoOpen, setModalContatoOpen] = useState(false);
     const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
     const [historyModalOpen, setHistoryModalOpen] = useState(false);
+
+    // Estado para mostrar um feedback de "Salvando..." no botão do formulário.
     const [isSaving, setIsSaving] = useState(false);
 
-    const [editPedido, setEditPedido] = useState(null);
-    const [editContato, setEditContato] = useState(null);
-    const [selectedContact, setSelectedContact] = useState(null);
-    const [viewingHistoryFor, setViewingHistoryFor] = useState(null);
+    // Estados para saber qual item estamos editando ou visualizando.
+    const [editPedido, setEditPedido] = useState(null); // Guarda o pedido que está sendo editado.
+    const [editContato, setEditContato] = useState(null); // Guarda o contato que está sendo editado.
+    const [selectedContact, setSelectedContact] = useState(null); // Guarda o contato para enviar WhatsApp.
+    const [viewingHistoryFor, setViewingHistoryFor] = useState(null); // Guarda o pedido para ver o histórico.
 
-    const triggerHapticFeedback = () => { if (navigator?.vibrate) navigator.vibrate(50); };
-    const generateUniqueId = () => `id_${new Date().getTime()}`;
+    // --- Efeitos (useEffect) ---
+    // useEffects são usados para executar "efeitos colaterais", como salvar dados ou buscar algo na internet.
 
-    const openModal = (setter, item = null, editSetter) => {
+    // Este efeito salva a lista de pedidos no localStorage sempre que ela for alterada.
+    useEffect(() => {
+        setLocalData('pedidos', pedidos);
+    }, [pedidos]); // O array [pedidos] significa que o efeito só roda quando o estado 'pedidos' mudar.
+
+    // Este efeito salva a lista de contatos no localStorage sempre que ela for alterada.
+    useEffect(() => {
+        setLocalData('contatos', contatos);
+    }, [contatos]); // Roda quando o estado 'contatos' mudar.
+
+    // Este efeito é para simular o fim do carregamento inicial da página.
+    useEffect(() => {
+        // Após o componente ser montado, definimos isLoading como false.
+        setIsLoading(false);
+    }, []); // O array vazio [] significa que este efeito roda apenas uma vez, quando o componente aparece na tela.
+
+    // --- Funções Auxiliares ---
+
+    /**
+     * Função para gerar uma vibração tátil no celular, se o navegador suportar.
+     * Isso melhora a experiência do usuário em dispositivos móveis.
+     */
+    function triggerHapticFeedback() {
+        if (navigator?.vibrate) {
+            navigator.vibrate(50); // Vibra por 50 milissegundos.
+        }
+    }
+
+    /**
+     * Função para gerar um ID único para novos itens (pedidos ou contatos).
+     * Usa o tempo atual em milissegundos para garantir que o ID seja sempre diferente.
+     */
+    function generateUniqueId() {
+        const timestamp = new Date().getTime();
+        return `id_${timestamp}`;
+    }
+
+    /**
+     * Função genérica para abrir um modal.
+     * @param {Function} modalSetter - A função que altera o estado do modal (ex: setModalPedidoOpen).
+     * @param {object | null} itemToEdit - O item a ser editado (se houver).
+     * @param {Function} editSetter - A função que define qual item está em edição (ex: setEditPedido).
+     */
+    function openModal(modalSetter, itemToEdit, editSetter) {
         triggerHapticFeedback();
-        if (editSetter) editSetter(item);
-        setter(true);
-    };
+        // Se estamos abrindo para editar, guardamos o item no estado de edição.
+        if (editSetter) {
+            editSetter(itemToEdit);
+        }
+        // Abre o modal.
+        modalSetter(true);
+    }
 
-    const closeModal = (setter, editSetter) => {
+    /**
+     * Função genérica para fechar um modal.
+     * @param {Function} modalSetter - A função que altera o estado do modal.
+     * @param {Function} editSetter - A função que limpa o estado de edição.
+     */
+    function closeModal(modalSetter, editSetter) {
         triggerHapticFeedback();
-        setter(false);
-        if (editSetter) editSetter(null);
-    };
+        // Fecha o modal.
+        modalSetter(false);
+        // Se estávamos editando, limpamos o estado de edição para garantir que da próxima vez o formulário abra vazio.
+        if (editSetter) {
+            editSetter(null);
+        }
+    }
 
-    const handleSalvarPedido = (formData) => {
-        setIsSaving(true);
+    // --- Funções de Manipulação de Dados ---
+
+    /**
+     * Salva um pedido (novo ou editado).
+     * @param {object} formData - Os dados que vêm do formulário FormPedido.
+     */
+    function handleSalvarPedido(formData) {
+        setIsSaving(true); // Ativa o estado de "salvando".
+
+        // Monta o objeto do pedido com os dados do formulário.
+        // .trim() remove espaços extras. parseFloat converte texto para número.
         const pedidoData = {
             nome: formData.nome.trim(),
             quantidade: parseFloat(formData.quantidade),
@@ -67,43 +143,107 @@ const HomePage = () => {
             tipoImagem: formData.tipoImagem
         };
 
+        // Verificamos se estamos editando um pedido existente.
         if (editPedido) {
-            setPedidos(pedidos.map(p => p.id === editPedido.id ? { ...editPedido, ...pedidoData } : p));
+            // Se sim, percorremos a lista de pedidos.
+            const pedidosAtualizados = pedidos.map(p => {
+                // Se o pedido 'p' da lista for o mesmo que estamos editando...
+                if (p.id === editPedido.id) {
+                    // ...retornamos o pedido com os dados atualizados.
+                    return { ...editPedido, ...pedidoData };
+                } else {
+                    // ...senão, retornamos o pedido como ele estava.
+                    return p;
+                }
+            });
+            setPedidos(pedidosAtualizados);
         } else {
-            const novoPedido = { ...pedidoData, id: generateUniqueId(), created_at: new Date().toISOString(), historico: [] };
+            // Se for um novo pedido...
+            // ...criamos um objeto completo para ele, com ID e data de criação.
+            const novoPedido = {
+                ...pedidoData,
+                id: generateUniqueId(),
+                created_at: new Date().toISOString(),
+                historico: []
+            };
+            // Adicionamos o novo pedido no início da lista.
             setPedidos([novoPedido, ...pedidos]);
         }
         
+        // Usamos setTimeout para simular o tempo de salvamento e dar um feedback visual.
         setTimeout(() => {
-            setIsSaving(false);
-            closeModal(setModalPedidoOpen, setEditPedido);
-        }, 500);
-    };
+            setIsSaving(false); // Desativa o estado de "salvando".
+            closeModal(setModalPedidoOpen, setEditPedido); // Fecha o modal.
+        }, 500); // Meio segundo de espera.
+    }
 
-    const handleServirPedido = (pedido) => {
+    /**
+     * Registra que uma dose de um pedido foi "servida".
+     * @param {object} pedido - O pedido que foi servido.
+     */
+    function handleServirPedido(pedido) {
         triggerHapticFeedback();
+        // Verifica se o pedido existe e se a quantidade em estoque é suficiente.
         if (pedido && pedido.quantidade >= pedido.doses) {
-            const novaQtd = parseFloat((pedido.quantidade - pedido.doses).toFixed(2));
-            const novoRegistro = { data: new Date().toISOString() };
+            // Calcula a nova quantidade.
+            const novaQuantidade = parseFloat((pedido.quantidade - pedido.doses).toFixed(2));
+            // Cria um novo registro para o histórico.
+            const novoRegistroHistorico = { data: new Date().toISOString() };
+            // Pega o histórico antigo do pedido.
             const historicoAtual = pedido.historico || [];
-            setPedidos(pedidos.map(p => p.id === pedido.id ? { ...p, quantidade: novaQtd, historico: [...historicoAtual, novoRegistro] } : p));
+            
+            // Atualiza a lista de pedidos.
+            const pedidosAtualizados = pedidos.map(p => {
+                if (p.id === pedido.id) {
+                    // Se for o pedido certo, atualiza a quantidade e o histórico.
+                    return { ...p, quantidade: novaQuantidade, historico: [...historicoAtual, novoRegistroHistorico] };
+                } else {
+                    return p;
+                }
+            });
+            setPedidos(pedidosAtualizados);
         }
-    };
+    }
 
-    const handleApagarPedido = (pedido) => {
+    /**
+     * Apaga um pedido da lista.
+     * @param {object} pedido - O pedido a ser apagado.
+     */
+    function handleApagarPedido(pedido) {
         triggerHapticFeedback();
-        if (!confirm(`Tem certeza que deseja apagar o pedido "${pedido.nome}"?`)) return;
-        setPedidos(pedidos.filter(p => p.id !== pedido.id));
-    };
+        // Pede uma confirmação ao usuário antes de apagar.
+        const confirmou = confirm(`Tem certeza que deseja apagar o pedido "${pedido.nome}"?`);
+        if (confirmou) {
+            // Se o usuário confirmou, filtramos a lista de pedidos, mantendo apenas os que têm ID diferente.
+            const novaListaDePedidos = pedidos.filter(p => p.id !== pedido.id);
+            setPedidos(novaListaDePedidos);
+        }
+    }
 
-    const handleSalvarContato = (formData) => {
+    /**
+     * Salva um contato (novo ou editado).
+     * @param {object} formData - Os dados que vêm do formulário FormContato.
+     */
+    function handleSalvarContato(formData) {
         setIsSaving(true);
-        const contatoData = { nome: formData.nome.trim(), celular: formData.celular.trim() };
+        const contatoData = { 
+            nome: formData.nome.trim(), 
+            celular: formData.celular.trim() 
+        };
 
         if (editContato) {
-            setContatos(contatos.map(c => c.id === editContato.id ? { ...editContato, ...contatoData } : c));
+            // Se estiver editando, atualiza o contato na lista.
+            const contatosAtualizados = contatos.map(c => 
+                c.id === editContato.id ? { ...editContato, ...contatoData } : c
+            );
+            setContatos(contatosAtualizados);
         } else {
-            const novoContato = { ...contatoData, id: generateUniqueId(), created_at: new Date().toISOString() };
+            // Se for novo, cria o objeto completo e adiciona no início da lista.
+            const novoContato = { 
+                ...contatoData, 
+                id: generateUniqueId(), 
+                created_at: new Date().toISOString() 
+            };
             setContatos([novoContato, ...contatos]);
         }
         
@@ -111,18 +251,25 @@ const HomePage = () => {
             setIsSaving(false);
             closeModal(setModalContatoOpen, setEditContato);
         }, 500);
-    };
+    }
 
-    const handleApagarContato = (contato) => {
+    /**
+     * Apaga um contato da lista.
+     * @param {object} contato - O contato a ser apagado.
+     */
+    function handleApagarContato(contato) {
         triggerHapticFeedback();
-        if (!confirm(`Tem certeza que deseja apagar o contato "${contato.nome}"?`)) return;
-        setContatos(contatos.filter(c => c.id !== contato.id));
-    };
+        if (confirm(`Tem certeza que deseja apagar o contato "${contato.nome}"?`)) {
+            const novaListaDeContatos = contatos.filter(c => c.id !== contato.id);
+            setContatos(novaListaDeContatos);
+        }
+    }
 
+    // --- Renderização do Componente (JSX) ---
     return (
         <>
             <main className="p-5 pb-32 font-sans min-h-screen">
-                {/* Cabeçalho com a nova fonte serifada */}
+                {/* Cabeçalho da página */}
                 <header className="text-center my-8">
                     <h1 className="font-serif text-4xl font-bold text-coffee">Café do Cuidado</h1>
                     <p className="text-coffee/70 mt-1">Seu refúgio diário de bem-estar.</p>
@@ -134,10 +281,23 @@ const HomePage = () => {
                         <LuCoffee /> Pedidos de Hoje
                     </h2>
                     <div className="grid grid-cols-1 gap-4">
-                        {isLoading ? <><SkeletonCard /><SkeletonCard /></> : (
+                        {/* Lógica de Exibição: ou mostra os skeletons de carregamento, ou os pedidos, ou a mensagem de lista vazia. */}
+                        {isLoading ? (
+                            <>
+                                <SkeletonCard />
+                                <SkeletonCard />
+                            </>
+                        ) : (
                             <AnimatePresence>
                                 {pedidos.map((p) => (
-                                    <PedidoCard key={p.id} pedido={p} onServe={() => handleServirPedido(p)} onEdit={() => openModal(setModalPedidoOpen, p, setEditPedido)} onDelete={() => handleApagarPedido(p)} onViewHistory={() => openModal(setHistoryModalOpen, p, setViewingHistoryFor)} />
+                                    <PedidoCard 
+                                        key={p.id} 
+                                        pedido={p} 
+                                        onServe={() => handleServirPedido(p)} 
+                                        onEdit={() => openModal(setModalPedidoOpen, p, setEditPedido)} 
+                                        onDelete={() => handleApagarPedido(p)} 
+                                        onViewHistory={() => openModal(setHistoryModalOpen, p, setViewingHistoryFor)} 
+                                    />
                                 ))}
                             </AnimatePresence>
                         )}
@@ -151,16 +311,24 @@ const HomePage = () => {
                     </div>
                 </section>
 
-                {/* Seção de Baristas */}
+                {/* Seção de Baristas (Contatos) */}
                 <section className="mt-12">
                     <h2 className="font-serif text-2xl font-bold text-coffee mb-4 flex items-center gap-2">
                         <LuUsers /> Baristas
                     </h2>
                     <div className="grid grid-cols-1 gap-4">
-                        {isLoading ? <><SkeletonCard /></> : (
+                        {isLoading ? (
+                            <SkeletonCard />
+                        ) : (
                             <AnimatePresence>
                                 {contatos.map((c) => (
-                                    <ContatoCard key={c.id} contato={c} onEdit={() => openModal(setModalContatoOpen, c, setEditContato)} onDelete={() => handleApagarContato(c)} onWhatsappClick={() => openModal(setWhatsappModalOpen, c, setSelectedContact)} />
+                                    <ContatoCard 
+                                        key={c.id} 
+                                        contato={c} 
+                                        onEdit={() => openModal(setModalContatoOpen, c, setEditContato)} 
+                                        onDelete={() => handleApagarContato(c)} 
+                                        onWhatsappClick={() => openModal(setWhatsappModalOpen, c, setSelectedContact)} 
+                                    />
                                 ))}
                             </AnimatePresence>
                         )}
@@ -175,7 +343,7 @@ const HomePage = () => {
                 </section>
             </main>
 
-            {/* Botão de Ação Flutuante (FAB) redesenhado */}
+            {/* Botões de Ação Flutuantes (FABs) */}
             <div className="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-3">
                  <motion.button whileTap={{ scale: 0.9 }} onClick={() => openModal(setModalContatoOpen, null, setEditContato)} className="bg-milk text-caramel p-3 rounded-full shadow-medium flex items-center justify-center">
                     <LuUsers size={22}/>
@@ -190,7 +358,8 @@ const HomePage = () => {
                 </motion.button>
             </div>
             
-            {/* ... (Modais permanecem os mesmos, mas herdarão o novo estilo de fundo) ... */}
+            {/* Seção de Modais */}
+            {/* AnimatePresence garante que os modais tenham animação de saída. */}
             <AnimatePresence mode="wait">
                 {modalPedidoOpen && (
                     <Modal key="pedido-modal" onClose={() => closeModal(setModalPedidoOpen, setEditPedido)}>
@@ -233,4 +402,3 @@ const HomePage = () => {
 };
 
 export default HomePage;
-

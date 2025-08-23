@@ -1,183 +1,128 @@
-# Supabase CLI
-
-[![Coverage Status](https://coveralls.io/repos/github/supabase/cli/badge.svg?branch=main)](https://coveralls.io/github/supabase/cli?branch=main) [![Bitbucket Pipelines](https://img.shields.io/bitbucket/pipelines/supabase-cli/setup-cli/master?style=flat-square&label=Bitbucket%20Canary)](https://bitbucket.org/supabase-cli/setup-cli/pipelines) [![Gitlab Pipeline Status](https://img.shields.io/gitlab/pipeline-status/sweatybridge%2Fsetup-cli?label=Gitlab%20Canary)
-](https://gitlab.com/sweatybridge/setup-cli/-/pipelines)
-
-[Supabase](https://supabase.io) is an open source Firebase alternative. We're building the features of Firebase using enterprise-grade open source tools.
-
-This repository contains all the functionality for Supabase CLI.
-
-- [x] Running Supabase locally
-- [x] Managing database migrations
-- [x] Creating and deploying Supabase Functions
-- [x] Generating types directly from your database schema
-- [x] Making authenticated HTTP requests to [Management API](https://supabase.com/docs/reference/api/introduction)
-
-## Getting started
-
-### Install the CLI
-
-Available via [NPM](https://www.npmjs.com) as dev dependency. To install:
-
-```bash
-npm i supabase --save-dev
-```
-
-To install the beta release channel:
-
-```bash
-npm i supabase@beta --save-dev
-```
-
-When installing with yarn 4, you need to disable experimental fetch with the following nodejs config.
-
-```
-NODE_OPTIONS=--no-experimental-fetch yarn add supabase
-```
-
-> **Note**
-For Bun versions below v1.0.17, you must add `supabase` as a [trusted dependency](https://bun.sh/guides/install/trusted) before running `bun add -D supabase`.
-
-<details>
-  <summary><b>macOS</b></summary>
-
-  Available via [Homebrew](https://brew.sh). To install:
-
-  ```sh
-  brew install supabase/tap/supabase
-  ```
-
-  To install the beta release channel:
+<div align="center">
+  <img src="https://raw.githubusercontent.com/Guilherme-N-Pereira/gemini-projects/main/cafe-do-cuidado/public/logo.png" alt="Café do Cuidado Logo" width="150">
+  <h1 style="font-size: 3rem; font-weight: bold;">Café do Cuidado</h1>
+  <p>Seu refúgio diário para gerenciar o bem-estar com mais aconchego e menos ansiedade.</p>
   
-  ```sh
-  brew install supabase/tap/supabase-beta
-  brew link --overwrite supabase-beta
-  ```
-  
-  To upgrade:
+  <!-- Badges -->
+  <p>
+    <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg" alt="Licença MIT">
+    <img src="https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue.svg" alt="Versão 1.0.0">
+    <img src="https://img.shields.io/badge/status-ativo-brightgreen.svg" alt="Status Ativo">
+  </p>
+</div>
 
-  ```sh
-  brew upgrade supabase
-  ```
-</details>
+<br>
 
-<details>
-  <summary><b>Windows</b></summary>
+## 📜 Índice
 
-  Available via [Scoop](https://scoop.sh). To install:
+- [✨ Sobre o Projeto](#-sobre-o-projeto)
+- [🚀 Tecnologias Utilizadas](#-tecnologias-utilizadas)
+- [🌟 Funcionalidades](#-funcionalidades)
+- [🖼️ Demonstração](#-demonstração)
+- [🔧 Como Executar o Projeto](#-como-executar-o-projeto)
+- [📄 Licença](#-licença)
 
-  ```powershell
-  scoop bucket add supabase https://github.com/supabase/scoop-bucket.git
-  scoop install supabase
-  ```
+<br>
 
-  To upgrade:
+## ✨ Sobre o Projeto
 
-  ```powershell
-  scoop update supabase
-  ```
-</details>
+O **Café do Cuidado** nasceu da ideia de transformar a tarefa, muitas vezes clínica e estressante, de gerenciar medicamentos e rotinas de saúde em uma experiência mais leve, positiva e acolhedora. Utilizando a metáfora de uma cafeteria aconchegante, o aplicativo busca trazer um pouco de calor e conforto para o dia a dia dos usuários.
 
-<details>
-  <summary><b>Linux</b></summary>
+A ideia é simples:
+- **Medicamentos** são tratados como **"Pedidos"** especiais.
+- **Tomar uma dose** é como **"Servir"** um café quentinho.
+- **Cuidadores e contatos de emergência** são os **"Baristas"**, sempre prontos para ajudar.
 
-  Available via [Homebrew](https://brew.sh) and Linux packages.
+Este é um PWA (Progressive Web App), o que significa que ele pode ser "instalado" na tela inicial do seu celular ou desktop, funcionando como um aplicativo nativo, com acesso offline e uma experiência de usuário fluida.
 
-  #### via Homebrew
+<br>
 
-  To install:
+## 🚀 Tecnologias Utilizadas
 
-  ```sh
-  brew install supabase/tap/supabase
-  ```
+Este projeto foi construído com muito carinho e as seguintes tecnologias:
 
-  To upgrade:
+| Tecnologia | Descrição |
+| :--- | :--- |
+| **Next.js** | Um framework React para construir aplicações web modernas e performáticas. |
+| **React** | A biblioteca principal para construir a interface de usuário. |
+| **Tailwind CSS** | Para uma estilização rápida e customizável sem sair do HTML. |
+| **Framer Motion** | Para criar animações fluidas e agradáveis. |
+| **date-fns** | Uma biblioteca leve e poderosa para manipulação de datas. |
+| **React Icons** | Para incluir facilmente ícones populares no projeto. |
+| **LocalStorage** | Para armazenar os dados diretamente no navegador do usuário, garantindo privacidade e funcionamento offline. |
 
-  ```sh
-  brew upgrade supabase
-  ```
+<br>
 
-  #### via Linux packages
+## 🌟 Funcionalidades
 
-  Linux packages are provided in [Releases](https://github.com/supabase/cli/releases). To install, download the `.apk`/`.deb`/`.rpm`/`.pkg.tar.zst` file depending on your package manager and run the respective commands.
+- [x] **Gerenciamento de "Pedidos" (Medicamentos):** Adicione, edite e remova seus medicamentos.
+- [x] **Controle de Estoque e Doses:** Saiba exatamente quanto de cada medicamento você tem e quando precisa de mais.
+- [x] **Cálculo de Duração:** O app calcula automaticamente por quantos dias seu estoque atual irá durar.
+- [x] **Registro de Histórico:** Cada dose "servida" é registrada em um histórico para fácil consulta.
+- [x] **Gerenciamento de "Baristas" (Contatos):** Adicione contatos de confiança para pedir ajuda.
+- [x] **Atalho para WhatsApp:** Envie uma mensagem rápida para seus contatos diretamente do app.
+- [x] **Design Aconchegante:** Uma interface cuidadosamente desenhada para ser calmante e amigável.
+- [x] **Totalmente Offline:** Como os dados são salvos no seu dispositivo, o app funciona sem internet.
+- [x] **Instalável (PWA):** Adicione à sua tela inicial para um acesso rápido e fácil.
 
-  ```sh
-  sudo apk add --allow-untrusted <...>.apk
-  ```
+<br>
 
-  ```sh
-  sudo dpkg -i <...>.deb
-  ```
+## 🖼️ Demonstração
 
-  ```sh
-  sudo rpm -i <...>.rpm
-  ```
+<a href="https://cafe-do-cuidado.pages.dev/" target="_blank">
+  <img src="https://raw.githubusercontent.com/Guilherme-N-Pereira/gemini-projects/main/cafe-do-cuidado/public/screen.png" alt="Demonstração do App">
+</a>
 
-  ```sh
-  sudo pacman -U <...>.pkg.tar.zst
-  ```
-</details>
+<p align="center">
+  <b><a href="https://cafe-do-cuidado.pages.dev/" target="_blank">Clique aqui para testar a aplicação ao vivo!</a></b>
+</p>
 
-<details>
-  <summary><b>Other Platforms</b></summary>
+*Interface principal do Café do Cuidado, mostrando a lista de "Pedidos" e "Baristas".*
 
-  You can also install the CLI via [go modules](https://go.dev/ref/mod#go-install) without the help of package managers.
+<br>
 
-  ```sh
-  go install github.com/supabase/cli@latest
-  ```
+## 🔧 Como Executar o Projeto
 
-  Add a symlink to the binary in `$PATH` for easier access:
+Para rodar este projeto em sua máquina local, siga os passos abaixo.
 
-  ```sh
-  ln -s "$(go env GOPATH)/bin/cli" /usr/bin/supabase
-  ```
+### Pré-requisitos
 
-  This works on other non-standard Linux distros.
-</details>
+Você vai precisar ter o [Node.js](https://nodejs.org/en/) (que já vem com o npm) instalado em seu computador.
 
-<details>
-  <summary><b>Community Maintained Packages</b></summary>
+### Passo a Passo
 
-  Available via [pkgx](https://pkgx.sh/). Package script [here](https://github.com/pkgxdev/pantry/blob/main/projects/supabase.com/cli/package.yml).
-  To install in your working directory:
+1. **Clone o repositório:**
+   ```bash
+   git clone https://github.com/seu-usuario/cafe-do-cuidado.git
+   ```
 
-  ```bash
-  pkgx install supabase
-  ```
+2. **Navegue até a pasta do projeto:**
+   ```bash
+   cd cafe-do-cuidado
+   ```
 
-  Available via [Nixpkgs](https://nixos.org/). Package script [here](https://github.com/NixOS/nixpkgs/blob/master/pkgs/development/tools/supabase-cli/default.nix).
-</details>
+3. **Instale as dependências:**
+   ```bash
+   npm install
+   ```
 
-### Run the CLI
+4. **Execute a aplicação em modo de desenvolvimento:**
+   ```bash
+   npm run dev
+   ```
 
-```bash
-supabase bootstrap
-```
+5. **Abra seu navegador e acesse:**
+   [http://localhost:3000](http://localhost:3000)
 
-Or using npx:
+E pronto! O Café do Cuidado estará funcionando em sua máquina.
 
-```bash
-npx supabase bootstrap
-```
+<br>
 
-The bootstrap command will guide you through the process of setting up a Supabase project using one of the [starter](https://github.com/supabase-community/supabase-samples/blob/main/samples.json) templates.
+## 📄 Licença
 
-## Docs
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
 
-Command & config reference can be found [here](https://supabase.com/docs/reference/cli/about).
-
-## Breaking changes
-
-We follow semantic versioning for changes that directly impact CLI commands, flags, and configurations.
-
-However, due to dependencies on other service images, we cannot guarantee that schema migrations, seed.sql, and generated types will always work for the same CLI major version. If you need such guarantees, we encourage you to pin a specific version of CLI in package.json.
-
-## Developing
-
-To run from source:
-
-```sh
-# Go >= 1.22
-go run . help
-```
+---
+<div align="center">
+  Feito com ❤️ por um dev que ama café e código.
+</div># Caf-do-Cuidado
